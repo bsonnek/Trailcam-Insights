@@ -25,6 +25,8 @@
  .btn{background:var(--accent);color:#fff;padding:7px 14px;border-radius:7px;cursor:pointer;font-weight:600}
  .btn:hover{filter:brightness(1.08)}
  .promise{display:inline-flex;gap:14px;flex-wrap:wrap;margin:8px 0 4px;padding:6px 12px;background:#eaf2ec;border:1px solid #cfe1d4;border-radius:8px;color:#2e5e3e;font-size:13px;font-weight:600}
+ .prep{margin:8px 28px 14px;background:#fff8e6;border:1px solid #efd9a0;border-left:5px solid var(--low);border-radius:10px;padding:12px 16px}
+ .prep h2{font-size:15px;margin:0 0 6px} .prep ol{margin:0;padding-left:20px} .prep li{margin:3px 0}
  footer{padding:4px 28px 28px;color:var(--muted);font-size:12px;max-width:1000px}
  .dl{font-size:13px;font-weight:500;margin-left:12px;color:var(--accent);vertical-align:middle}
  button.link{background:none;border:none;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
@@ -61,6 +63,14 @@
  <div class="promise"><span>✔ One HTML file</span><span>✔ Nothing to install</span><span>✔ No account</span><span>✔ Your photos never leave your computer</span></div>
  <div class="sub" id="sub">Enter your stand location, then choose a trail cam folder. Each folder of photos is treated as one camera. The only thing sent over the internet is your stand location and dates, to look up wind history.</div></header>
 
+<div class="prep"><h2>⚠ Before you pick a folder: your results are only as good as your photos</h2>
+ <ol>
+  <li><b>Keep only the deer you'd shoot.</b> Every photo in the folder is counted as a deer visit. Delete empty frames, raccoons, turkeys and people. If you're only after bucks, remove the does and fawns too (or sort them into their own folder).</li>
+  <li><b>Thin out bedded or lingering deer.</b> A deer bedded in front of the camera can fire off 50 photos in one night. Keep 2 or 3 from that stretch, or it will look like the busiest time of the season.</li>
+  <li><b>Or raise "Burst (min)".</b> Photos from the same camera that are each within that many minutes of the last are counted as one visit. The default is 5. Try 15–30 if your camera fires a lot, but too high will merge separate deer into one visit.</li>
+  <li><b>Check your camera clock.</b> Many cameras don't switch for daylight saving time. Compare one photo to a time you know.</li>
+ </ol></div>
+
 <div class="card setup">
  <label class="btn">Choose folder…<input type="file" id="pick" webkitdirectory multiple hidden></label>
  <label title="Paste 'lat, lon' from Google Maps into either box">Stand location <input id="lat" type="text" inputmode="decimal" placeholder="latitude" style="width:110px">
@@ -93,7 +103,7 @@
  <div class="card kpi"><div class="l">Huntable, scent off the spot</div><div class="v" id="k5"></div><div class="sub" id="k5s"></div></div>
  </div>
  <div class="card wide"><h2>Which winds bring deer here?</h2>
-  <p class="note">Grey = how often each wind actually blew while the cameras were out. Blue = how often it blew when deer showed up. Same shape = just the prevailing wind; blue sticking out = deer favor that wind. Calm (&lt;3 mph) left out.
+  <p class="note">Grey = how often each wind actually blew while the cameras were out. A camera with any photo in a month counts as out that whole month, so days with no deer count too. Blue = how often it blew when deer showed up. Same shape = just the prevailing wind; blue sticking out = deer favor that wind. Calm (&lt;3 mph) left out.
    &nbsp; Compare during <select id="wcmp"><option value="hunt">shooting hours</option><option value="all">all hours</option></select></p>
   <div id="verdict" style="font-size:15px;margin:4px 0 6px"></div>
   <div id="bestbet" style="font-size:15px;margin:0 0 12px"></div>
@@ -102,6 +112,10 @@
    <div><div class="sub" style="margin-bottom:4px">Deer visits vs what the wind alone would predict. Faded = rare wind, too few visits to judge. Single bars swing by chance, so go by the verdict above.</div><div class="chart" style="height:300px"><canvas id="cLift"></canvas></div></div>
   </div></div>
 
+ <div class="card wide"><h2>Do deer move more on certain wind speeds?</h2>
+  <p class="note">Deer visits per 10 hours at each wind speed, using the same camera, month and hours as above. This corrects for how often each speed actually blew, so a common wind doesn't look like a favorite. Faded = under 20 hours of that wind, too little to judge. Speeds are modeled at 10 m height (treetop level); it's calmer on the ground in timber.</p>
+  <div id="spdVerdict" style="font-size:15px;margin:4px 0 12px"></div>
+  <div class="chart" style="height:240px"><canvas id="cSpd"></canvas></div></div>
  <div class="card wide"><h2>Visits by hour of day</h2><p class="note">Each bar is colored by whether you could have shot at that moment.</p><div class="chart"><canvas id="cHour"></canvas></div></div>
  <div class="card half"><h2>Morning — minutes from sunrise</h2><p class="note">Dashed line = legal light opens. Solid line = sunrise.</p><div class="chart"><canvas id="cRise"></canvas></div></div>
  <div class="card half"><h2>Evening — minutes from sunset</h2><p class="note">Solid line = sunset. Dashed line = legal light ends.</p><div class="chart"><canvas id="cSet"></canvas></div></div>
@@ -366,13 +380,20 @@ function bar(id, labels, sets, stacked, marks) {
 
 // ---------- wind vs deer comparison ----------
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// a camera with any photo in a month is treated as out the whole month (days with no deer still count)
+function camDays(inG) {
+  const months = new Set(FILES.filter(f => inG(f)).map(f => `${f.t.getFullYear()}-${f.t.getMonth()}`)), days = new Set();
+  for (const m of months) { const [y, mo] = m.split('-').map(Number);
+    for (let d = new Date(y, mo, 1); d.getMonth() === mo; d.setDate(d.getDate() + 1)) days.add(ymd(d)); }
+  return days;
+}
 function windCompare(g, mo) {
   const hunt = $('wcmp').value === 'hunt', lat = parseFloat($('lat').value), lon = parseFloat($('lon').value);
   const inG = x => g.startsWith('All') || x.group === g, inM = t => mo.startsWith('All') || t.startsWith(mo);
   // deer: visits for this camera/month (wind filters ignored on purpose)
   const deer = VISITS.filter(v => inG(v) && inM(v.t) && v.wdir && (!hunt || v.legal));
   // baseline: every hour of wind on the days the selected camera(s) were collecting
-  const days = new Set(FILES.filter(f => inG(f)).map(f => ymd(f.t)));
+  const days = camDays(inG);
   const base = Object.fromEntries(DIRS.map(d => [d, 0])); let hours = 0;
   for (const [k, w] of Object.entries(WIND)) {
     const day = k.slice(0, 10); if (!days.has(day) || !inM(day) || w[1] < 3) continue;
@@ -437,6 +458,57 @@ function windCompare(g, mo) {
   $('bestbet').innerHTML = bb;
 }
 
+// ---------- wind speed vs deer activity ----------
+const SPD = [[0, 5, 'Under 5 mph'], [5, 10, '5–9 mph'], [10, 16, '10–15 mph'], [16, 21, '16–20 mph'], [21, 999, '21+ mph']];
+const spdIdx = mph => SPD.findIndex(([a, b]) => mph >= a && mph < b);
+function speedCompare(g, mo) {
+  const hunt = $('wcmp').value === 'hunt', lat = parseFloat($('lat').value), lon = parseFloat($('lon').value);
+  const inG = x => g.startsWith('All') || x.group === g, inM = t => mo.startsWith('All') || t.startsWith(mo);
+  const days = camDays(inG);
+  const hrs = SPD.map(() => 0); let tot = 0;
+  for (const [k, w] of Object.entries(WIND)) {
+    const day = k.slice(0, 10); if (!days.has(day) || !inM(day)) continue;
+    if (hunt) { const hh = +k.slice(11, 13), d = new Date(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10), hh);
+      const [r, st] = sun(d, lat, lon), [lo, hi] = legalWin(r, st), m = hh * 60;
+      if (m < lo || m > hi) continue; }
+    hrs[spdIdx(w[1])]++; tot++;
+  }
+  const deer = VISITS.filter(v => inG(v) && inM(v.t) && v.wind && (!hunt || v.legal)), n = deer.length;
+  const obs = SPD.map((_, i) => deer.filter(v => spdIdx(v.wind[1]) === i).length);
+  const rate = obs.map((o, i) => hrs[i] ? +(10 * o / hrs[i]).toFixed(1) : 0), avg = tot ? 10 * n / tot : 0;
+  const ok = i => hrs[i] >= 20;
+  charts.cSpd?.destroy();
+  charts.cSpd = new Chart($('cSpd'), { type: 'bar', data: { labels: SPD.map(x => x[2]), datasets: [{ data: rate,
+      backgroundColor: rate.map((r, i) => !ok(i) ? 'rgba(61,111,168,.18)' : r >= avg ? '#3d6fa8' : '#b9b3a6') }] },
+    options: { maintainAspectRatio: false, animation: false, plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: c => `${obs[c.dataIndex]} visits in ${hrs[c.dataIndex]} hours (${c.raw} per 10 hrs)` } } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: 'visits per 10 hours' } } } },
+    plugins: [{ id: 'avg', afterDraw(c) { if (!avg) return; const y = c.scales.y.getPixelForValue(avg), a = c.chartArea, ctx = c.ctx;
+      ctx.save(); ctx.strokeStyle = '#2b2a26'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(a.left, y); ctx.lineTo(a.right, y); ctx.stroke();
+      ctx.fillStyle = '#2b2a26'; ctx.font = '600 11px system-ui, Segoe UI, sans-serif'; ctx.fillText(`average ${avg.toFixed(1)}`, a.right - 80, y - 4); ctx.restore(); } }] });
+
+  let msg;
+  if (!tot) msg = 'No wind data for these dates yet.';
+  else if (n < 20) msg = `<b>Too few visits to tell yet</b> (${n}). Check back with 20+ visits; 50+ is better.`;
+  else {
+    // same randomness check as wind direction: spread visits across speeds in proportion to hours, see how often it looks this lopsided
+    const p = hrs.map(h => (h + 0.5) / (tot + SPD.length * 0.5)), exp = p.map(x => x * n);
+    const chi = o => o.reduce((s, x, i) => s + (x - exp[i]) ** 2 / exp[i], 0), stat = chi(obs), R = rng(7), cum = []; p.reduce((s, x, i) => cum[i] = s + x, 0);
+    let hits = 0; const SIMS = 2000;
+    for (let k = 0; k < SIMS; k++) { const o = new Array(SPD.length).fill(0);
+      for (let j = 0; j < n; j++) { const u = R() * cum[cum.length - 1]; let i = 0; while (cum[i] < u) i++; o[i]++; }
+      if (chi(o) >= stat) hits++; }
+    const pval = hits / SIMS, lab = i => SPD[i][2];
+    const best = SPD.map((_, i) => i).filter(ok).sort((a, b) => rate[b] - rate[a]), worst = [...best].reverse();
+    const b = best[0], w = worst[0], x = (r) => avg ? (r / avg).toFixed(1) : '–';
+    msg = pval < 0.05
+      ? `<b>Deer move most at ${lab(b)}</b>: ${rate[b]} visits per 10 hours, ${x(rate[b])}× the average. Slowest at ${lab(w)} (${rate[w]} per 10 hours). Random chance would look this lopsided ${pval < 0.01 ? 'less than 1%' : `only ${Math.round(pval * 100)}%`} of the time.`
+      : `<b>No clear wind-speed pattern yet.</b> ${lab(b)} is highest (${rate[b]} per 10 hours vs ${avg.toFixed(1)} average), but random visits would look this uneven ${Math.round(pval * 100)}% of the time.`;
+    msg += ` <span class="sub">(${n} visits vs ${tot.toLocaleString()} hours of wind)</span>`;
+  }
+  $('spdVerdict').innerHTML = msg;
+}
+
 let SHOWN = [];
 function render() {
   const g = $('grp').value, mo = $('mon').value, wd = $('wdir').value, wr = $('wrel').value;
@@ -470,7 +542,7 @@ function render() {
     `<span class="sub">${w.fixed ? `Legal = ${fmt(w.fs)} – ${fmt(w.fe)}; low light = legal but before sunrise or after sunset` : `Legal = ${w.pre} min before sunrise to ${w.post} min after sunset; low light = those edges`}</span>`;
   const phaseSets = (cats, pick) => PHK.map(p => ({ label: PH[p].label, data: cats.map(c => V.filter(v => v.phase === p && pick(v, c)).length), backgroundColor: PH[p].c }));
 
-  windCompare(g, mo);
+  windCompare(g, mo); speedCompare(g, mo);
 
   const hrs = [...Array(24).keys()];
   bar('cHour', hrs.map(h => hm(h * 60).replace(':00', '')), phaseSets(hrs, (v, h) => Math.floor(v.m / 60) === h), true);
