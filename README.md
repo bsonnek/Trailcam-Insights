@@ -15,9 +15,9 @@ It's one HTML file. There's nothing to install, no account, and **your photos ne
 2. Open it in Chrome or Edge.
 3. Enter your stand location. You can paste `lat, lon` straight from Google Maps.
 4. Click **Choose folder…** and pick your trail cam folder.
-5. Click the direction each camera faces.
+5. For each camera, click which direction your stand is from it (e.g. stand is **SE** of the camera).
 
-Your settings and camera directions are remembered in your browser for next time.
+Your settings and stand directions are remembered in your browser for next time.
 
 ## What it shows
 
@@ -26,8 +26,9 @@ Your settings and camera directions are remembered in your browser for next time
 | **Visits by hour** | When are deer on camera, split into daylight, legal low light and dark? |
 | **Minutes from sunrise / sunset** | How close to legal light do they show up? Stays accurate as days get shorter. |
 | **Month × hour grid** | How the pattern shifts through the season. |
-| **Wind vs camera** | Was the wind in your face, crosswind, or at your back for each visit? |
-| **Is it the wind, or the deer?** | Do deer favor certain winds, or does it just look that way because the wind usually blows from there? |
+| **Which winds bring deer here?** | Do deer favor certain winds, or does it just look that way because the wind usually blows from there? |
+| **Best bet** | For one camera: which winds keep your scent off the spot from your stand, and which of those deer also favor. |
+| **Your scent** (filter + table column) | For each visit, was the wind carrying your scent away from the spot, across it, or onto it? |
 | **Visits you could have hunted** | Every huntable visit. Click a row to see its photos and videos. |
 
 ### Colors
@@ -56,14 +57,14 @@ You can select the top folder, a year folder, or a single camera folder.
 
 **Wind.** It fetches hourly wind history from [Open-Meteo](https://open-meteo.com) (free, no key) for your location, then uses the wind at the nearest hour for each visit. This is the only part that needs internet.
 
-**Wind vs camera** assumes your stand is at or near the camera, looking the same way:
+**Your scent** uses where your stand is relative to the camera, not which way the camera points or which way deer travel. Deer can walk past from any direction; what matters is whether the wind carries your scent onto the spot they walk past.
 
-- **In your face** (within 45°): wind is coming from where the deer are.
-- **At your back** (within 45° of the opposite direction): your scent is blowing toward them.
+- **Scent toward deer** (wind within 60° of blowing from your stand to the camera): your scent drifts onto the spot.
+- **Scent away** (wind within 60° of blowing from the camera to your stand): your scent stays behind you.
 - **Crosswind**: everything in between.
-- **Calm**: under 3 mph.
+- **Calm**: under 3 mph. Light wind swirls, so it isn't scored.
 
-**"Is it the wind, or the deer?"** compares how often each wind direction blew on the days the camera was out with how often it blew when deer showed up. To tell a real preference from chance, it reruns your visits 2,000 times with random winds drawn from the actual wind history. It won't give a verdict on fewer than 20 visits.
+**"Which winds bring deer here?"** compares how often each wind direction blew on the days the camera was out with how often it blew when deer showed up. To tell a real preference from chance, it reruns your visits 2,000 times with random winds drawn from the actual wind history. It won't give a verdict on fewer than 20 visits.
 
 ## Known limits
 

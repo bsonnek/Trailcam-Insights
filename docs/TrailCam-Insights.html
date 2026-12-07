@@ -72,38 +72,39 @@
 </div>
 
 <div id="dash" hidden>
-<div class="card" style="margin:0 28px 14px"><h2>Which way does each camera face?</h2>
- <p class="note">Pick the direction each camera points. This assumes your stand is at or near the camera, facing the same way. Wind <span class="good">in your face</span> = wind coming from where the deer are. Wind <span class="bad">at your back</span> = your scent blowing toward them. Saved for next time.</p>
+<div class="card" style="margin:0 28px 14px"><h2>Where is your stand from each camera?</h2>
+ <p class="note">Pick the direction you'd walk from the camera to get to your stand (stand is ___ of the camera). Which way deer travel doesn't matter: what matters is whether the wind carries your scent onto the spot they walk past. <span class="good">Scent away</span> = wind blowing from the deer spot toward you. <span class="bad">Scent toward deer</span> = wind blowing from you onto the spot. Leave blank if the stand is right at the camera. Saved for next time.<br>
+ Wind is modeled for the general area, not the swirl in your creek bottom. Treat it as a guide.</p>
  <div id="cams"></div><div class="sub" id="windStatus" style="margin-top:6px"></div></div>
 <div class="key" id="key"></div>
 <div class="bar"><label>Camera <select id="grp"></select></label>
  <label>Month <select id="mon"></select></label>
  <label>Wind from <select id="wdir"></select></label>
- <label>Wind vs camera <select id="wrel"></select></label></div>
+ <label>Your scent <select id="wrel"></select></label></div>
 <main>
  <div class="kpis">
  <div class="card kpi"><div class="l">Deer visits</div><div class="v" id="k1"></div><div class="sub" id="k1s"></div></div>
  <div class="card kpi"><div class="l">During shooting hours</div><div class="v" id="k2"></div><div class="sub" id="k2s"></div></div>
  <div class="card kpi"><div class="l">Best 30-min sit</div><div class="v" id="k3"></div><div class="sub" id="k3s"></div></div>
  <div class="card kpi"><div class="l">Morning vs evening</div><div class="v" id="k4"></div><div class="sub">legal-hour visits, AM / PM</div></div>
- <div class="card kpi"><div class="l">Huntable on a safe wind</div><div class="v" id="k5"></div><div class="sub" id="k5s"></div></div>
+ <div class="card kpi"><div class="l">Huntable, scent off the spot</div><div class="v" id="k5"></div><div class="sub" id="k5s"></div></div>
  </div>
- <div class="card wide"><h2>Is it the wind, or the deer?</h2>
+ <div class="card wide"><h2>Which winds bring deer here?</h2>
   <p class="note">Grey = how often each wind actually blew while the cameras were out. Blue = how often it blew when deer showed up. Same shape = just the prevailing wind; blue sticking out = deer favor that wind. Calm (&lt;3 mph) left out.
    &nbsp; Compare during <select id="wcmp"><option value="hunt">shooting hours</option><option value="all">all hours</option></select></p>
-  <div id="verdict" style="font-size:15px;margin:4px 0 12px"></div>
+  <div id="verdict" style="font-size:15px;margin:4px 0 6px"></div>
+  <div id="bestbet" style="font-size:15px;margin:0 0 12px"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
    <div><div class="sub" style="margin-bottom:4px">Share of time vs share of deer visits, by wind direction (from)</div><div class="chart" style="height:300px"><canvas id="cCmp"></canvas></div></div>
    <div><div class="sub" style="margin-bottom:4px">Deer visits vs what the wind alone would predict. Faded = rare wind, too few visits to judge. Single bars swing by chance, so go by the verdict above.</div><div class="chart" style="height:300px"><canvas id="cLift"></canvas></div></div>
   </div></div>
- <div class="card wide"><h2>Wind relative to camera</h2><p class="note">Needs the camera direction set above.</p><div class="chart" style="height:220px"><canvas id="cRel"></canvas></div></div>
 
  <div class="card wide"><h2>Visits by hour of day</h2><p class="note">Each bar is colored by whether you could have shot at that moment.</p><div class="chart"><canvas id="cHour"></canvas></div></div>
  <div class="card half"><h2>Morning — minutes from sunrise</h2><p class="note">Dashed line = legal light opens. Solid line = sunrise.</p><div class="chart"><canvas id="cRise"></canvas></div></div>
  <div class="card half"><h2>Evening — minutes from sunset</h2><p class="note">Solid line = sunset. Dashed line = legal light ends.</p><div class="chart"><canvas id="cSet"></canvas></div></div>
  <div class="card wide"><h2>Month × hour</h2><p class="note">Color = could you shoot in that hour that month; amber hours contain sunrise or sunset. Darker = more visits.</p><div id="heat" style="overflow-x:auto"></div></div>
  <div class="card wide"><h2>Visits you could have hunted</h2><p class="note">Newest first. Click a row to see the photos and videos from that visit.</p>
-  <div class="scroll"><table id="tbl"><thead><tr><th>Date</th><th>Time</th><th>vs sun</th><th>Camera</th><th>Wind</th><th>Wind vs camera</th><th>Photos</th><th>Videos</th><th>First file</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="scroll"><table id="tbl"><thead><tr><th>Date</th><th>Time</th><th>vs sun</th><th>Camera</th><th>Wind</th><th>Your scent</th><th>Photos</th><th>Videos</th><th>First file</th></tr></thead><tbody></tbody></table></div></div>
 </main>
 </div>
 <div id="ov" hidden><div class="ovbox" id="ovbox"></div></div>
@@ -220,17 +221,17 @@ $('pick').onchange = async e => {
 SETTINGS.forEach(k => $(k).onchange = () => { showWin(); save(); if (FILES.length) { analyze(); if (k === 'lat' || k === 'lon') loadWind(); } });
 showWin();
 
-// ---------- camera facing ----------
+// ---------- stand direction from each camera ----------
 const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-let FACING = {}; try { FACING = JSON.parse(localStorage.getItem('trailcam-insights-facing') || localStorage.getItem('deercam-facing') || '{}'); } catch(e) {}
+let STAND = {}; try { STAND = JSON.parse(localStorage.getItem('trailcam-insights-stand') || '{}'); } catch(e) {}
 function drawCams() {
   const groups = [...new Set(FILES.map(f => f.group))].sort();
   $('cams').innerHTML = groups.map(g => `<div class="cam"><b>${g}</b><span class="dirs" data-g="${g}">` +
-    DIRS.map(d => `<button data-d="${d}" class="${FACING[g] === d ? 'on' : ''}">${d}</button>`).join(' ') + '</span></div>').join('');
+    DIRS.map(d => `<button data-d="${d}" class="${STAND[g] === d ? 'on' : ''}">${d}</button>`).join(' ') + '</span></div>').join('');
 }
 $('cams').onclick = e => { const b = e.target.closest('button[data-d]'); if (!b) return;
-  const g = b.parentElement.dataset.g; FACING[g] = FACING[g] === b.dataset.d ? undefined : b.dataset.d;
-  try { localStorage.setItem('trailcam-insights-facing', JSON.stringify(FACING)); } catch(e) {}
+  const g = b.parentElement.dataset.g; STAND[g] = STAND[g] === b.dataset.d ? undefined : b.dataset.d;
+  try { localStorage.setItem('trailcam-insights-stand', JSON.stringify(STAND)); } catch(e) {}
   drawCams(); analyze(); };
 
 // ---------- wind (Open-Meteo, hourly, local time) ----------
@@ -271,14 +272,19 @@ function windAt(d) {          // nearest whole hour
   return WIND[`${ymd(r)}T${String(r.getHours()).padStart(2, '0')}:00`] || null;
 }
 const dir8 = deg => DIRS[Math.round(deg / 45) % 8];
-function relWind(w, facing) {
+// Wind direction is where it blows FROM. If the wind comes from the stand's side of the camera, your scent drifts onto the deer spot.
+function scentFor(deg, stand) {
+  const diff = Math.abs(((deg - DIRS.indexOf(stand) * 45) % 360 + 540) % 360 - 180);   // 0 = wind straight from stand to camera
+  return diff < 60 ? 'Scent toward deer' : diff > 120 ? 'Scent away' : 'Crosswind';
+}
+function relWind(w, stand) {
   if (!w) return 'No data';
   if (w[1] < 3) return 'Calm';
-  if (!facing) return 'Camera not set';
-  const diff = Math.abs(((w[0] - DIRS.indexOf(facing) * 45) % 360 + 540) % 360 - 180);
-  return diff <= 45 ? 'In your face' : diff >= 135 ? 'At your back' : 'Crosswind';
+  if (!stand) return 'Stand not set';
+  return scentFor(w[0], stand);
 }
-const REL = ['In your face', 'Crosswind', 'At your back', 'Calm', 'Camera not set', 'No data'];
+const REL = ['Scent away', 'Crosswind', 'Scent toward deer', 'Calm', 'Stand not set', 'No data'];
+const safe = v => v.rel === 'Scent away' || v.rel === 'Crosswind';
 
 // ---------- sun + analysis ----------
 const sunCache = {};
@@ -315,7 +321,7 @@ function analyze() {
     v.legal = v.m >= v.lo && v.m <= v.hi;
     v.phase = !v.legal ? 'dark' : (v.m < rise || v.m > set) ? 'low' : 'day';
     v.photos = v.items.filter(i => !i.video).length; v.videos = v.items.length - v.photos;
-    v.wind = windAt(d); v.wdir = v.wind && v.wind[1] >= 3 ? dir8(v.wind[0]) : null; v.rel = relWind(v.wind, FACING[v.group]);
+    v.wind = windAt(d); v.wdir = v.wind && v.wind[1] >= 3 ? dir8(v.wind[0]) : null; v.rel = relWind(v.wind, STAND[v.group]);
   }
   const srcs = {}; FILES.forEach(f => srcs[f.src] = (srcs[f.src] || 0) + 1);
   const nv = FILES.filter(f => f.video).length;
@@ -324,7 +330,7 @@ function analyze() {
   fill('grp', ['All groups', ...new Set(VISITS.map(v => v.group))]);
   fill('mon', ['All months', ...[...new Set(VISITS.map(v => v.t.slice(0, 7)))].sort()]);
   fill('wdir', ['All winds', ...DIRS, 'Calm']);
-  fill('wrel', ['All', 'Safe (in your face or cross)', 'In your face', 'Crosswind', 'At your back']);
+  fill('wrel', ['All', 'Safe (scent away or cross)', 'Scent away', 'Crosswind', 'Scent toward deer']);
   $('dash').hidden = false;
   render();
 }
@@ -389,7 +395,7 @@ function windCompare(g, mo) {
       scales: { x: { grid: { display: false } }, y: { ticks: { callback: v => (v > 0 ? '+' : '') + v + '%' }, title: { display: true, text: 'more / fewer visits than expected' } } } } });
 
   // randomness check: how often would random visits (drawn from the actual wind) look this lopsided?
-  let msg;
+  let msg, pval = 1;
   if (!hours) msg = 'No wind data for these dates yet.';
   else if (n < 20) msg = `<b>Too few visits to tell yet</b> (${n}). Check back with 20+ visits; 50+ is better.`;
   else {
@@ -398,7 +404,7 @@ function windCompare(g, mo) {
     for (let k = 0; k < SIMS; k++) { const o = new Array(8).fill(0);
       for (let j = 0; j < n; j++) { const u = R() * cum[7]; let i = 0; while (cum[i] < u) i++; o[i]++; }
       if (chi(o) >= stat) hits++; }
-    const pval = hits / SIMS;
+    pval = hits / SIMS;
     const fav = DIRS.filter((d, i) => exp[i] >= 5 && lift[i] >= 30).sort((a, b) => lift[DIRS.indexOf(b)] - lift[DIRS.indexOf(a)]);
     const avoid = DIRS.map((d, i) => [d, i]).filter(([d, i]) => exp[i] >= 5 && lift[i] <= -40).sort((a, b) => exp[b[1]] - exp[a[1]]).slice(0, 2).map(x => x[0]);
     const top = DIRS.map((d, i) => [d, pb[i]]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]).join(' and ');
@@ -408,12 +414,25 @@ function windCompare(g, mo) {
     msg += ` <span class="sub">(${n} visits vs ${hours.toLocaleString()} hours of wind)</span>`;
   }
   $('verdict').innerHTML = msg;
+
+  // best bet: winds that bring deer here AND keep your scent off the spot
+  let bb = '';
+  const st = g.startsWith('All') ? null : STAND[g];
+  if (g.startsWith('All')) bb = '<span class="sub">Pick one camera above to see which winds work with your stand.</span>';
+  else if (!st) bb = `<span class="sub">Set where your stand is from ${g} (top of the page) to see which winds keep your scent off the spot.</span>`;
+  else {
+    const ok = DIRS.filter((d, i) => scentFor(i * 45, st) !== 'Scent toward deer'), bad = DIRS.filter(d => !ok.includes(d));
+    const liked = DIRS.filter((d, i) => exp[i] >= 5 && lift[i] >= 30), both = liked.filter(d => ok.includes(d));
+    bb = `With your stand <b>${st}</b> of this camera, winds from <span class="good">${ok.join(', ')}</span> keep your scent off the spot; <span class="bad">${bad.join(', ')}</span> blow it right onto it.`;
+    if (n >= 20 && pval < 0.05 && liked.length) bb += both.length ? ` <b>Best bet: ${both.join(', ')}</b> (deer show up more on ${both.length > 1 ? 'those winds' : 'that wind'} and your scent stays clear).`
+      : ` Deer here favor ${liked.join(', ')}, which pushes your scent onto them from this stand. Consider a stand on the other side.`;
+  }
+  $('bestbet').innerHTML = bb;
 }
 
 let SHOWN = [];
 function render() {
   const g = $('grp').value, mo = $('mon').value, wd = $('wdir').value, wr = $('wrel').value;
-  const safe = v => v.rel === 'In your face' || v.rel === 'Crosswind';
   const V = VISITS.filter(v => (g.startsWith('All') || v.group === g) && (mo.startsWith('All') || v.t.startsWith(mo))
     && (wd.startsWith('All') || (wd === 'Calm' ? v.rel === 'Calm' : v.wdir === wd))
     && (wr === 'All' || (wr.startsWith('Safe') ? safe(v) : v.rel === wr)));
@@ -437,7 +456,7 @@ function render() {
   $('k4').textContent = L.length ? `${am} / ${L.length - am}` : '–';
   const S = L.filter(safe), scored = L.filter(v => REL.indexOf(v.rel) <= 2).length;
   $('k5').textContent = scored ? S.length : '–';
-  $('k5s').textContent = scored ? `in your face or crosswind · of ${L.length} huntable` : 'set camera directions above';
+  $('k5s').textContent = scored ? `scent away or crosswind · of ${L.length} huntable` : 'set stand directions above';
 
   const w = W(), fmt = m => hm(((m % 1440) + 1440) % 1440);
   $('key').innerHTML = PHK.map(p => `<span><i style="background:${PH[p].c}"></i>${PH[p].label}</span>`).join('') +
@@ -445,8 +464,6 @@ function render() {
   const phaseSets = (cats, pick) => PHK.map(p => ({ label: PH[p].label, data: cats.map(c => V.filter(v => v.phase === p && pick(v, c)).length), backgroundColor: PH[p].c }));
 
   windCompare(g, mo);
-  const RC = REL.slice(0, 5);
-  bar('cRel', RC, phaseSets(RC, (v, r) => v.rel === r), true);
 
   const hrs = [...Array(24).keys()];
   bar('cHour', hrs.map(h => hm(h * 60).replace(':00', '')), phaseSets(hrs, (v, h) => Math.floor(v.m / 60) === h), true);
@@ -474,7 +491,7 @@ function render() {
 
   SHOWN = [...L].sort((a, b) => b.start - a.start);
   $('tbl').tBodies[0].innerHTML = SHOWN.map((v, i) => { const a = v.m < 720, off = a ? v.m - v.rise : v.m - v.set;
-    return `<tr data-i="${i}"><td>${v.t.slice(0, 10)}</td><td><span class="dot" style="background:${PH[v.phase].c}"></span>${hm(v.m)}</td><td>${rel(off)} min ${a ? 'sunrise' : 'sunset'}</td><td>${v.group}</td><td>${v.wind ? (v.wdir ? `${v.wdir} ${Math.round(v.wind[1])} mph` : `Calm ${Math.round(v.wind[1])} mph`) : '–'}</td><td class="${v.rel === 'In your face' ? 'good' : v.rel === 'At your back' ? 'bad' : ''}">${v.rel}</td><td>${v.photos}</td><td>${v.videos}</td><td>${v.items[0].path}</td></tr>`; }).join('');
+    return `<tr data-i="${i}"><td>${v.t.slice(0, 10)}</td><td><span class="dot" style="background:${PH[v.phase].c}"></span>${hm(v.m)}</td><td>${rel(off)} min ${a ? 'sunrise' : 'sunset'}</td><td>${v.group}</td><td>${v.wind ? (v.wdir ? `${v.wdir} ${Math.round(v.wind[1])} mph` : `Calm ${Math.round(v.wind[1])} mph`) : '–'}</td><td class="${v.rel === 'Scent away' ? 'good' : v.rel === 'Scent toward deer' ? 'bad' : ''}">${v.rel}</td><td>${v.photos}</td><td>${v.videos}</td><td>${v.items[0].path}</td></tr>`; }).join('');
 }
 ['grp', 'mon', 'wdir', 'wrel', 'wcmp'].forEach(id => $(id).onchange = render);
 
