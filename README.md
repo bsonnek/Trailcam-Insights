@@ -95,7 +95,7 @@ This writes `docs/index.html` (what GitHub Pages serves) and `docs/TrailCam-Insi
 
 ## Support the project
 
-Trail Cam Insights is free. If it helped you put a deer on the ground, or you'd like to see more features, you can chip in through [GitHub Sponsors](https://github.com/sponsors/bsonnek). It helps cover the AI tools used to build it. Bug reports and camera feedback help just as much.
+Trail Cam Insights is free. If it helped you put a deer on the ground, or you'd like to see more features, you can leave a tip on [Ko-fi](https://ko-fi.com/bsonnek) (card, Apple Pay, or PayPal, no account needed) or through [GitHub Sponsors](https://github.com/sponsors/bsonnek). Tips help cover the AI tools used to build it. They're optional and not tax-deductible. Bug reports and camera feedback help just as much.
 
 ## Credits and license
 
