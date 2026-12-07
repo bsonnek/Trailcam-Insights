@@ -28,6 +28,7 @@ Your settings and stand directions are remembered in your browser for next time.
 | **Minutes from sunrise / sunset** | How close to legal light do they show up? Stays accurate as days get shorter. |
 | **Month × hour grid** | How the pattern shifts through the season. |
 | **Which winds bring deer here?** | Do deer favor certain winds, or does it just look that way because the wind usually blows from there? |
+| **Wind speed** | Do deer move more on calm days, steady 10–15 mph days, or windy days? Visits per 10 hours at each speed, corrected for how often that speed blew. |
 | **Best bet** | For one camera: which winds keep your scent off the spot from your stand, and which of those deer also favor. |
 | **Your scent** (filter + table column) | For each visit, was the wind carrying your scent away from the spot, across it, or onto it? |
 | **Visits you could have hunted** | Every huntable visit. Click a row to see its photos and videos. |
