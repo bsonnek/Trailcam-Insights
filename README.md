@@ -20,6 +20,15 @@ Point it at a folder of trail cam photos and videos. It reads when each one was 
 
 Your settings and stand directions are remembered in your browser for next time.
 
+## ⚠ Prep your photos first (important)
+
+Your results are only as good as the photos in the folder.
+
+1. **Keep only the deer you'd shoot.** Every photo is counted as a deer visit. Delete empty frames, raccoons, turkeys and people. If you're only after bucks, remove the does and fawns too (or put them in their own folder).
+2. **Thin out bedded or lingering deer.** A deer bedded in front of the camera can fire off 50 photos in one night. Keep 2 or 3 from that stretch, or it will look like the busiest time of the season.
+3. **Or raise "Burst (min)".** Photos from the same camera that are each within that many minutes of the last are counted as one visit. The default is 5. Try 15–30 if your camera fires a lot, but too high will merge separate deer into one visit.
+4. **Check your camera clock.** Many cameras don't switch for daylight saving time.
+
 ## What it shows
 
 | View | What it answers |
@@ -71,7 +80,7 @@ You can select the top folder, a year folder, or a single camera folder.
 ## Known limits
 
 - **Camera clocks.** Many trail cams don't adjust for daylight saving time and drift over a season. Check one photo against a time you know.
-- **Deer only.** It assumes every file in the folder is a deer. Remove empties, raccoons and so on first, or sort them into their own folder and filter them out.
+- **Deer only.** It can't tell what's in a photo. See [Prep your photos first](#-prep-your-photos-first-important).
 - **Modeled wind.** The wind data covers a ~9 km grid square at 10 m height. Ridges, timber and thermals at your stand will differ.
 - **Time zone.** It assumes your computer is in the same time zone as your cameras.
 - **Browsers.** Folder picking works in Chrome, Edge and Firefox on desktop. Phones are hit-or-miss.
