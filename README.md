@@ -10,7 +10,7 @@ It's one HTML file. There's nothing to install, no account, and **your photos ne
 
 ## Quick start
 
-1. **Use it online:** https://bsonnek.github.io/Trailcam-Insights/ — or download [`index.html`](index.html) and open it from your computer (works offline except for wind data).
+1. **Use it online:** https://bsonnek.github.io/Trailcam-Insights/ — or download [`docs/index.html`](docs/index.html) and open it from your computer (works offline except for wind data).
 2. Open it in Chrome or Edge.
 3. Enter your stand location. You can paste `lat, lon` straight from Google Maps.
 4. Click **Choose folder…** and pick your trail cam folder.
@@ -90,7 +90,7 @@ Edit `src/app.html` (readable source), then run:
 python build.py
 ```
 
-This writes `index.html` with Chart.js embedded so it works offline. No other dependencies.
+This writes `docs/index.html` (the file GitHub Pages serves) with Chart.js embedded so it works offline. No other dependencies.
 
 ## Support the project
 
