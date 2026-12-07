@@ -1,0 +1,11 @@
+# Keep trail cam photos and personal data out of the repo
+*.jpg
+*.JPG
+*.jpeg
+*.mp4
+*.MP4
+*.mov
+*.MOV
+__pycache__/
+.DS_Store
+Thumbs.db

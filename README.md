@@ -1,1 +1,104 @@
-# Trailcam-Insights
+# Trail Cam Insights
+
+Find out when deer actually move past your trail cameras, and whether you could have shot them.
+
+Point it at a folder of trail cam photos and videos. It reads when each one was taken and checks every deer visit against legal shooting light at your stand. It also pulls the wind for that hour and shows whether deer favor certain winds or you're just seeing your prevailing wind.
+
+It's one HTML file. There's nothing to install, no account, and **your photos never leave your computer**.
+
+![Dashboard](docs/dashboard.png)
+
+## Quick start
+
+1. **Use it online:** https://bsonnek.github.io/Trailcam-Insights/ — or download [`index.html`](index.html) and open it from your computer (works offline except for wind data).
+2. Open it in Chrome or Edge.
+3. Enter your stand location. You can paste `lat, lon` straight from Google Maps.
+4. Click **Choose folder…** and pick your trail cam folder.
+5. Click the direction each camera faces.
+
+Your settings and camera directions are remembered in your browser for next time.
+
+## What it shows
+
+| View | What it answers |
+|---|---|
+| **Visits by hour** | When are deer on camera, split into daylight, legal low light and dark? |
+| **Minutes from sunrise / sunset** | How close to legal light do they show up? Stays accurate as days get shorter. |
+| **Month × hour grid** | How the pattern shifts through the season. |
+| **Wind vs camera** | Was the wind in your face, crosswind, or at your back for each visit? |
+| **Is it the wind, or the deer?** | Do deer favor certain winds, or does it just look that way because the wind usually blows from there? |
+| **Visits you could have hunted** | Every huntable visit. Click a row to see its photos and videos. |
+
+### Colors
+
+- 🟩 **Daylight** — legal to shoot
+- 🟨 **Low light** — legal, the first and last minutes of shooting light
+- ⬜ **Dark** — not legal
+
+## How it works
+
+**Timestamps.** For photos it uses the time the camera wrote into the photo (EXIF). For videos it uses the recording time stored in the MP4/MOV file. If those are missing, it uses a date in the file name, then the file's modified date. The header shows how many files used each method.
+
+**Visits.** Photos and videos from the same camera within a few minutes of each other count as one visit (the "burst" setting, 5 minutes by default). Otherwise one deer that triggers 8 shots counts 8 times.
+
+**Cameras.** Each folder of photos is treated as one camera. Organize files like this:
+
+```
+Trail Cams/
+  North-Ridge/   IMG_0001.JPG ...
+  Creek-Crossing/ ...
+```
+
+You can select the top folder, a year folder, or a single camera folder.
+
+**Shooting light.** It calculates sunrise and sunset for each date at your location. The default legal window is 30 min before sunrise to 30 min after sunset (Minnesota's rule). Set the minutes to match your state's rule, or switch to fixed clock hours.
+
+**Wind.** It fetches hourly wind history from [Open-Meteo](https://open-meteo.com) (free, no key) for your location, then uses the wind at the nearest hour for each visit. This is the only part that needs internet.
+
+**Wind vs camera** assumes your stand is at or near the camera, looking the same way:
+
+- **In your face** (within 45°): wind is coming from where the deer are.
+- **At your back** (within 45° of the opposite direction): your scent is blowing toward them.
+- **Crosswind**: everything in between.
+- **Calm**: under 3 mph.
+
+**"Is it the wind, or the deer?"** compares how often each wind direction blew on the days the camera was out with how often it blew when deer showed up. To tell a real preference from chance, it reruns your visits 2,000 times with random winds drawn from the actual wind history. It won't give a verdict on fewer than 20 visits.
+
+## Known limits
+
+- **Camera clocks.** Many trail cams don't adjust for daylight saving time and drift over a season. Check one photo against a time you know.
+- **Deer only.** It assumes every file in the folder is a deer. Remove empties, raccoons and so on first, or sort them into their own folder and filter them out.
+- **Modeled wind.** The wind data covers a ~9 km grid square at 10 m height. Ridges, timber and thermals at your stand will differ.
+- **Time zone.** It assumes your computer is in the same time zone as your cameras.
+- **Browsers.** Folder picking works in Chrome, Edge and Firefox on desktop. Phones are hit-or-miss.
+
+## Feedback wanted
+
+This started as one hunter's side project. Ideas, bugs and "it didn't read my camera's files" reports are all welcome in [Issues](https://github.com/bsonnek/Trailcam-Insights/issues). If your camera brand's timestamps don't read correctly, tell us the brand and model.
+
+Ideas on the list:
+- Automatic deer / buck / doe detection
+- Moon phase, temperature and barometric pressure
+- A separate stand location from the camera location
+- Export to CSV
+
+## Development
+
+Edit `src/app.html` (readable source), then run:
+
+```
+python build.py
+```
+
+This writes `index.html` with Chart.js embedded so it works offline. No other dependencies.
+
+## Support the project
+
+Trail Cam Insights is free. If it helped you put a deer on the ground, or you'd like to see more features, you can chip in through [GitHub Sponsors](https://github.com/sponsors/bsonnek). It helps cover the AI tools used to build it. Bug reports and camera feedback help just as much.
+
+## Credits and license
+
+- MIT licensed — see [LICENSE](LICENSE).
+- Charts by [Chart.js](https://www.chartjs.org) (MIT, see `vendor/chart.js-LICENSE.md`).
+- Wind data by [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
+- Sunrise/sunset uses NOAA's solar position equations.
