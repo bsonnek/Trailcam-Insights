@@ -10,6 +10,8 @@
  .setup{margin:8px 28px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
  .btn{background:var(--accent);color:#fff;padding:7px 14px;border-radius:7px;cursor:pointer;font-weight:600}
  .btn:hover{filter:brightness(1.08)}
+ .promise{display:inline-flex;gap:14px;flex-wrap:wrap;margin:8px 0 4px;padding:6px 12px;background:#eaf2ec;border:1px solid #cfe1d4;border-radius:8px;color:#2e5e3e;font-size:13px;font-weight:600}
+ footer{padding:4px 28px 28px;color:var(--muted);font-size:12px;max-width:1000px}
  .dl{font-size:13px;font-weight:500;margin-left:12px;color:var(--accent);vertical-align:middle}
  button.link{background:none;border:none;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
  input[type=number]{width:92px} input,select{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit}
@@ -42,7 +44,8 @@
  @media(max-width:900px){main{grid-template-columns:1fr 1fr}.wide,.half{grid-column:span 2}}
 </style></head><body>
 <header><h1>Trail Cam Insights <a id="dl" href="TrailCam-Insights.html" download="TrailCam-Insights.html" class="dl" hidden>⬇ Download for offline use</a> <a href="https://ko-fi.com/bsonnek" target="_blank" rel="noopener" class="dl" title="Trail Cam Insights is free. Tips are optional and help cover the AI tools used to build it.">☕ Tip on Ko-fi</a></h1>
- <div class="sub" id="sub">Enter your stand location, then choose a trail cam folder. Photos and videos are read on this computer only; nothing is uploaded. Each folder of photos is treated as one camera.</div></header>
+ <div class="promise"><span>✔ One HTML file</span><span>✔ Nothing to install</span><span>✔ No account</span><span>✔ Your photos never leave your computer</span></div>
+ <div class="sub" id="sub">Enter your stand location, then choose a trail cam folder. Each folder of photos is treated as one camera. The only thing sent over the internet is your stand location and dates, to look up wind history.</div></header>
 
 <div class="card setup">
  <label class="btn">Choose folder…<input type="file" id="pick" webkitdirectory multiple hidden></label>
@@ -93,6 +96,10 @@
   <div class="scroll"><table id="tbl"><thead><tr><th>Date</th><th>Time</th><th>vs sun</th><th>Camera</th><th>Wind</th><th>Your scent</th><th>Photos</th><th>Videos</th><th>First file</th></tr></thead><tbody></tbody></table></div></div>
 </main>
 </div>
+<footer>
+ <b>Check the regs.</b> Shooting times here are estimates from sunrise/sunset math and your settings. Legal shooting hours are set by your state (in Minnesota, the DNR hunting regulations) and can differ by season, zone and weapon. You're responsible for knowing and following them. Wind is modeled, not measured at your stand.<br>
+ Trail Cam Insights is free, open source (MIT license) and provided as-is, with no warranty. Tips on <a href="https://ko-fi.com/bsonnek" target="_blank" rel="noopener" style="color:inherit">Ko-fi</a> are optional, don't unlock anything, and aren't tax-deductible.
+</footer>
 <div id="ov" hidden><div class="ovbox" id="ovbox"></div></div>
 
 <script>

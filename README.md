@@ -4,7 +4,8 @@ Find out when deer actually move past your trail cameras, and whether you could 
 
 Point it at a folder of trail cam photos and videos. It reads when each one was taken and checks every deer visit against legal shooting light at your stand. It also pulls the wind for that hour and shows whether deer favor certain winds or you're just seeing your prevailing wind.
 
-It's one HTML file. There's nothing to install, no account, and **your photos never leave your computer**.
+> **It's one HTML file. There's nothing to install, no account, and your photos never leave your computer.**
+> The only thing it sends over the internet is your stand location and the date range, to look up wind history.
 
 ![Dashboard](docs/dashboard.png)
 
@@ -74,6 +75,11 @@ You can select the top folder, a year folder, or a single camera folder.
 - **Time zone.** It assumes your computer is in the same time zone as your cameras.
 - **Browsers.** Folder picking works in Chrome, Edge and Firefox on desktop. Phones are hit-or-miss.
 
+## Disclaimer
+
+- **Check the regs.** Shooting times are estimates from sunrise/sunset math and your settings. Legal shooting hours are set by your state (in Minnesota, the [DNR hunting regulations](https://www.dnr.state.mn.us/regulations/hunting/index.html)) and can differ by season, zone and weapon. You're responsible for knowing and following them.
+- **As-is.** Trail Cam Insights is provided as-is, with no warranty, under the [MIT license](LICENSE). Use your own judgment in the field.
+
 ## Feedback wanted
 
 This started as one hunter's side project. Ideas, bugs and "it didn't read my camera's files" reports are all welcome in [Issues](https://github.com/bsonnek/Trailcam-Insights/issues). If your camera brand's timestamps don't read correctly, tell us the brand and model.
@@ -96,7 +102,7 @@ This writes `docs/index.html` (what GitHub Pages serves) and `docs/TrailCam-Insi
 
 ## Support the project
 
-Trail Cam Insights is free. If it helped you put a deer on the ground, or you'd like to see more features, you can leave a tip on [Ko-fi](https://ko-fi.com/bsonnek) (card, Apple Pay, or PayPal, no account needed) or through [GitHub Sponsors](https://github.com/sponsors/bsonnek). Tips help cover the AI tools used to build it. They're optional and not tax-deductible. Bug reports and camera feedback help just as much.
+Trail Cam Insights is free. If it helped you put a deer on the ground, or you'd like to see more features, you can leave a tip on [Ko-fi](https://ko-fi.com/bsonnek) (card, Apple Pay, or PayPal, no account needed) or through [GitHub Sponsors](https://github.com/sponsors/bsonnek). Tips help cover the AI tools used to build it. They're optional, don't unlock anything (every feature stays free), and aren't tax-deductible. Bug reports and camera feedback help just as much.
 
 ## Credits and license
 
